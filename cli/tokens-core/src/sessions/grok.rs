@@ -750,6 +750,9 @@ type ProcessSessionKey = (i64, Generation, String);
 /// `<workspace dir, <session dir>>` list rooted at the Grok home, used both to
 /// attach per-session metadata and to fingerprint the whole tree.
 type SessionTree = Vec<(PathBuf, Vec<PathBuf>)>;
+/// `(workspace_key, workspace_label)` evidence collected per session from the
+/// legacy rows, used to recover workspace metadata for unified-log rows.
+type WorkspaceEvidence = Option<(Option<String>, Option<String>)>;
 
 /// One (PID, generation, subagent-session) triple that a spawn/terminal event
 /// has been recorded for. Conflict resolution groups evidence by this scope.
@@ -1504,8 +1507,7 @@ pub fn prefer_unified_log_messages(mut messages: Vec<UnifiedMessage>) -> Vec<Uni
     }
 
     let mut legacy_models: HashMap<String, Option<String>> = HashMap::new();
-    let mut legacy_workspaces: HashMap<String, Option<(Option<String>, Option<String>)>> =
-        HashMap::new();
+    let mut legacy_workspaces: HashMap<String, WorkspaceEvidence> = HashMap::new();
     for message in messages
         .iter()
         .filter(|message| !is_unified_log_message(message))
